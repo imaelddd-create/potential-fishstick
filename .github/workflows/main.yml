@@ -1,0 +1,48 @@
+
+name: Windows Cloud PC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 300
+
+    steps:
+      - name: Informacoes do Windows
+        shell: pwsh
+        run: |
+          Write-Host "===== WINDOWS CLOUD PC ====="
+
+          Write-Host "Nome do PC:"
+          hostname
+
+          Write-Host "IP local:"
+          Get-NetIPAddress -AddressFamily IPv4 |
+            Where-Object {
+              $_.IPAddress -notlike "169.254*"
+            } |
+            Select-Object -ExpandProperty IPAddress
+
+          Write-Host "Sistema:"
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object Caption
+
+      - name: Verificar AnyDesk
+        shell: pwsh
+        run: |
+          $paths = @(
+            "$env:ProgramFiles\AnyDesk\AnyDesk.exe",
+            "${env:ProgramFiles(x86)}\AnyDesk\AnyDesk.exe"
+          )
+
+          foreach ($path in $paths) {
+            if (Test-Path $path) {
+              Write-Host "AnyDesk encontrado!"
+              break
+            }
+          }
+
+          Write-Host "Verificacao concluida."
+          
